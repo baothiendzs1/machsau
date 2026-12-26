@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "machsau:item/giot_thoi_gian"
+  }
+}

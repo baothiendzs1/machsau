@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "machsau",
+  "version": "${version}",
+  "name": "Mạch Sâu",
+  "description": "Đào sâu, săn quặng hiếm, nâng may mắn và luân hồi.",
+  "license": "MIT",
+  "icon": "assets/machsau/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "vn.machsau.MachSau"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

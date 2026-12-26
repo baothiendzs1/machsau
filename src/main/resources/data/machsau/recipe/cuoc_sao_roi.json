@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "HTH",
+    " P ",
+    "H H"
+  ],
+  "key": {
+    "H": "machsau:huyet_luu",
+    "T": "machsau:trang_khuyet",
+    "P": "machsau:cuoc_trieu_dang"
+  },
+  "result": {
+    "id": "machsau:cuoc_sao_roi",
+    "count": 1
+  }
+}
