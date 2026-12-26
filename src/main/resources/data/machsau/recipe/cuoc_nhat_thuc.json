@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "equipment",
+ "pattern": [
+  "TLT",
+  " P ",
+  "M M"
+ ],
+ "key": {
+  "T": "machsau:tim_dung_nham",
+  "L": "machsau:loi_sao_roi",
+  "M": "machsau:manh_hu_khong",
+  "P": "machsau:cuoc_sao_roi"
+ },
+ "result": {
+  "id": "machsau:cuoc_nhat_thuc",
+  "count": 1
+ }
+}

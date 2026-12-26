@@ -1,13 +1,21 @@
 package vn.machsau;
 
+import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 public final class ModCommands {
     private static final int MAX_LUCK_LEVEL = 20;
@@ -24,7 +32,25 @@ public final class ModCommands {
                         .then(Commands.literal("nangcap").executes(ctx -> upgrade(ctx.getSource())))
                         .then(Commands.literal("luanhoi")
                                 .executes(ctx -> rebirth(ctx.getSource(), false))
-                                .then(Commands.literal("xacnhan").executes(ctx -> rebirth(ctx.getSource(), true))))));
+                                .then(Commands.literal("xacnhan").executes(ctx -> rebirth(ctx.getSource(), true))))
+                        .then(Commands.literal("mo")
+                                .then(Commands.literal("ve").executes(ctx -> mineHome(ctx.getSource())))
+                                .then(Commands.literal("tao")
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                        .executes(ctx -> mineCreate(ctx.getSource(), 30))
+                                        .then(Commands.argument("phut", IntegerArgumentType.integer(1, 180))
+                                                .executes(ctx -> mineCreate(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "phut")))))
+                                .then(Commands.literal("reset")
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                        .executes(ctx -> mineReset(ctx.getSource())))
+                                .then(Commands.literal("xoa")
+                                        .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                        .executes(ctx -> mineDelete(ctx.getSource()))))
+                        .then(Commands.literal("thu")
+                                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                                .executes(ctx -> test(ctx.getSource(), 3))
+                                .then(Commands.argument("bac", IntegerArgumentType.integer(1, 4))
+                                        .executes(ctx -> test(ctx.getSource(), IntegerArgumentType.getInteger(ctx, "bac")))))));
     }
 
     private static int info(CommandSourceStack source) throws CommandSyntaxException {
@@ -34,7 +60,7 @@ public final class ModCommands {
         say(player, "Xu: " + MachSau.number(data.coins()) + " | May mắn cấp " + data.luckLevel()
                 + " | Luân hồi " + data.rebirths(), ChatFormatting.WHITE);
         say(player, "Tổng may mắn với đồ đang cầm: x" + Mining.luck(player, player.getMainHandItem()), ChatFormatting.WHITE);
-        say(player, "/machsau sotay | ban | ban tatca | nangcap | luanhoi", ChatFormatting.GRAY);
+        say(player, "/machsau sotay | ban | ban tatca | nangcap | luanhoi | mo | thu", ChatFormatting.GRAY);
         return 1;
     }
 
@@ -126,6 +152,66 @@ public final class ModCommands {
         }
         player.setAttached(MachSau.DATA, data.reborn());
         say(player, "Bạn đã luân hồi lần thứ " + (data.rebirths() + 1) + "!", ChatFormatting.LIGHT_PURPLE);
+        return 1;
+    }
+
+    private static int mineCreate(CommandSourceStack source, int minutes) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = (ServerLevel) player.level();
+        if (level.dimension() != Level.OVERWORLD) {
+            say(player, "Chỉ tạo được mỏ ở Overworld.", ChatFormatting.RED);
+            return 0;
+        }
+        String error = Mine.create(level, player.blockPosition(), minutes);
+        if (error != null) {
+            say(player, error, ChatFormatting.RED);
+            return 0;
+        }
+        say(player, "Đã tạo mỏ ngay dưới chân bạn, sụp sau mỗi " + minutes + " phút.", ChatFormatting.GREEN);
+        return 1;
+    }
+
+    private static int mineReset(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        boolean done = Mine.reset(((ServerLevel) player.level()).getServer());
+        say(player, done ? "Đã tái tạo mỏ." : "Chưa có mỏ nào.", done ? ChatFormatting.GREEN : ChatFormatting.RED);
+        return done ? 1 : 0;
+    }
+
+    private static int mineDelete(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        Mine.delete(((ServerLevel) player.level()).getServer().overworld());
+        say(player, "Đã tắt đồng hồ mỏ (các khối đá vẫn còn).", ChatFormatting.GREEN);
+        return 1;
+    }
+
+    private static int mineHome(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = (ServerLevel) player.level();
+        Optional<WorldData.MineArea> mine = MachSau.world(level).mine();
+        if (level.dimension() != Level.OVERWORLD || mine.isEmpty()) {
+            say(player, "Hãy đứng ở Overworld và cần có mỏ (/machsau mo tao).", ChatFormatting.RED);
+            return 0;
+        }
+        Mine.toTop(player, mine.get());
+        return 1;
+    }
+
+    /** Đặt một Hạch Quặng trước mặt để xem thử hiệu ứng. */
+    private static int test(CommandSourceStack source, int tier) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = (ServerLevel) player.level();
+        List<Ore> choices = Arrays.stream(Ore.values()).filter(ore -> ore.tier() == tier).toList();
+        Vec3 look = player.getLookAngle();
+        double length = Math.sqrt(look.x * look.x + look.z * look.z);
+        double dx = length < 0.01 ? 0 : look.x / length;
+        double dz = length < 0.01 ? 1 : look.z / length;
+        BlockPos spot = BlockPos.containing(player.getX() + dx * 6, player.getY(), player.getZ() + dz * 6);
+        if (choices.isEmpty() || level.getBlockEntity(spot) != null) {
+            say(player, "Không đặt được ở đây, hãy quay sang hướng khác.", ChatFormatting.RED);
+            return 0;
+        }
+        Cores.place(level, player, spot, choices.get(level.getRandom().nextInt(choices.size())));
         return 1;
     }
 

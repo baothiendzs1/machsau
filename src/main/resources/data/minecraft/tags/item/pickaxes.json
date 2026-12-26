@@ -1,8 +1,9 @@
 {
-  "replace": false,
-  "values": [
-    "machsau:cuoc_dom_dom",
-    "machsau:cuoc_trieu_dang",
-    "machsau:cuoc_sao_roi"
-  ]
+ "replace": false,
+ "values": [
+  "machsau:cuoc_dom_dom",
+  "machsau:cuoc_trieu_dang",
+  "machsau:cuoc_sao_roi",
+  "machsau:cuoc_nhat_thuc"
+ ]
 }

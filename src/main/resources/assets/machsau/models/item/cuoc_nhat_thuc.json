@@ -1,0 +1,6 @@
+{
+ "parent": "machsau:item/cuoc_3d",
+ "textures": {
+  "t": "machsau:item/cuoc_nhat_thuc"
+ }
+}

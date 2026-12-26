@@ -1,6 +1,6 @@
 {
-  "model": {
-    "type": "minecraft:model",
-    "model": "machsau:item/cuoc_dom_dom"
-  }
+ "model": {
+  "type": "minecraft:model",
+  "model": "machsau:item/cuoc_dom_dom"
+ }
 }
